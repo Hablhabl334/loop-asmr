@@ -1,0 +1,73 @@
+name: loop-stream
+
+# One run = one broadcast segment (the ASMR video looped to a ~5h30m cap).
+# When a run finishes, it dispatches the next run, so the channel is live
+# 24/7 in bankable <12h segments. The watchdog (watchdog.yml) restarts the
+# chain if a handoff ever fails.
+#
+# VIDEO DELIVERY (designed 2026-11-30 for the ~1 GB source): the re-encoded
+# video lives in this repo's "assets" release as ONE file, but runs do NOT
+# download it every time. actions/cache keeps it between runs (key
+# asmr-video-v1): a run restores it from cache in seconds, and only a cold
+# cache (first run ever, or an evicted cache) falls back to the release
+# download. The cache re-saves at the end of any run that downloaded.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: loop-stream
+  cancel-in-progress: false
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
+
+      - name: Restore the loop video from cache
+        id: video-cache
+        uses: actions/cache@v4
+        with:
+          path: video.mp4
+          key: asmr-video-v1
+
+      - name: Download the loop video from the repo release (cache miss only)
+        if: steps.video-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download assets --pattern "video.mp4" --dir .
+          ls -la video.mp4
+
+      - name: Stream one broadcast segment
+        env:
+          YOUTUBE_STREAM_KEY: ${{ secrets.YOUTUBE_STREAM_KEY }}
+        run: bash scripts/stream.sh
+
+      - name: Hand over to the next segment
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 60
+          # Retry the dispatch: one API flake must not break the chain;
+          # the watchdog remains the backstop.
+          for i in 1 2 3; do
+            if gh workflow run stream.yml --ref main; then
+              echo "Handover dispatched on attempt $i."
+              break
+            fi
+            echo "Dispatch attempt $i failed - retrying in 20s."
+            sleep 20
+          done
