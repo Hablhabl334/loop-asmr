@@ -14,3 +14,24 @@
   no fake engagement; honest metadata only.
 - Launch is staggered after stream #1 (not same-day) so each stream's
   own viewer base can be read cleanly.
+
+# Multi-stream protocol (2026-11-30, Habl's order)
+
+This channel runs MULTIPLE simultaneous streams (goal: 5). Master
+protocol + registry: ~/workspace/loop-channel/MULTI-STREAM-PROTOCOL.md.
+
+Binding rules for anyone operating THIS stream (ASMR):
+1. KEY-NAME GATE: Studio shows the stream-key NAME in every broadcast's
+   control room. Before ANY action on a broadcast (flip, setup, pin,
+   poll, DVR, rescue, end), read that name and act ONLY if it is THIS
+   stream's key ("ASMR"). A different key name = another stream's
+   broadcast — touch nothing.
+2. Identity is proven by the key name or this stream's recorded
+   broadcast ID — never by title, content, or "the broadcast that is
+   there". This stream's first broadcast: jx_DSaMGgIk.
+3. This stream's setup, pin and poll live in STUDIO-SETUP.md; never
+   apply them to another stream's broadcast.
+
+Why: on 2026-11-30 the ASMR launch and the 911 segment-7 rescue
+collided on one waiting broadcast (jx_DSaMGgIk) — the 911 setup was
+applied to this stream's broadcast. Never again.
