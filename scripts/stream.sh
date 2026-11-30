@@ -21,8 +21,9 @@ VIDEO_FILE="${VIDEO_FILE:-video.mp4}"
 # (Habl's safety setting, 2026-11-30) via ffmpeg -t. LOOP_COUNT only needs
 # to supply ENOUGH material: plays = LOOP_COUNT+1, and
 #   plays x source_seconds must be >= 19,800.
-#   Default 6 (7 plays) suits any source >= ~48 min; raise for shorter ones.
-LOOP_COUNT="${LOOP_COUNT:-6}"
+#   ASMR source verified 2026-11-30: 7,418.7s (2:03:39), so 3 plays
+#   (LOOP_COUNT=2, i.e. -stream_loop 2) supply 22,256s >= the 19,800s cap.
+LOOP_COUNT="${LOOP_COUNT:-2}"
 SEGMENT_SECONDS="${SEGMENT_SECONDS:-19800}"
 # SCALE: match the source orientation so nothing is distorted.
 #   vertical source  -> 1080:1920   (default, same as the 911 stream)
@@ -30,9 +31,12 @@ SEGMENT_SECONDS="${SEGMENT_SECONDS:-19800}"
 SCALE="${SCALE:-1080:1920}"
 # Integrity expectations for the RE-ENCODED video.mp4 (set at launch):
 #   MIN_BYTES: floor for the file size; DUR_MIN/DUR_MAX: duration window.
-MIN_BYTES="${MIN_BYTES:-50000000}"
-DUR_MIN="${DUR_MIN:-60}"
-DUR_MAX="${DUR_MAX:-20000}"
+MIN_BYTES="${MIN_BYTES:-487000000}"
+# Gate values FINAL, set 2026-11-30 from the verified re-encode:
+# asmr_stream.mp4 = 974,345,079 bytes, duration 7,418.78s.
+# MIN_BYTES = ~50% of the real size; duration window = source +/-2%.
+DUR_MIN="${DUR_MIN:-7270}"
+DUR_MAX="${DUR_MAX:-7567}"
 # -----------------------------------------------------------------------
 
 RTMP_URL="rtmp://a.rtmp.youtube.com/live2/${YOUTUBE_STREAM_KEY}"
